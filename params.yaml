@@ -1,3 +1,4 @@
+active_model: "MobileNetV3"  # Change to "EfficientNet" to switch models
 common:
   data_path: src/data/chest_xray
   image_size: 224
