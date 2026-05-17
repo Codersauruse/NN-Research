@@ -1,6 +1,6 @@
 from dulwich import config
 import yaml
-from box import ConfigBox
+from box import ConfigBox#using config box we can acess the parameters by dot notation instead of using dictionary key access. for example params.common.image_size instead of params['common']['image_size']
 
 #load params called in dvc.yaml file which is located on parent directory.
 #so with open function need file path that relative to where the command executed.
