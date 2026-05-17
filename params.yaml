@@ -1,0 +1,33 @@
+common:
+  data_path: src/data/chest_xray
+  image_size: 224
+  batch_size: 32
+  seed: 123
+  epochs: 10
+  # training parameters
+  learning_rate: 1e-3
+  dropout_rate: 0.2
+  dense_units: 128
+  # early stopping parameters
+  es_patience: 5
+  es_monitor: val_loss
+  es_restore_best_weights: true
+  # reduce on plateau parameters
+  rp_monitor: val_loss
+  rp_factor: 0.2
+  rp_patience: 5
+  rp_min_lr: 1e-4
+
+# Model-specific parameters
+models:
+  MobileNetV3:
+    rescale: false  # Assuming MobileNetV3 doesn't need manual rescaling due to include_preprocessing=True
+    training_results: evaluation_results/training/mobilenet
+    testing_results: evaluation_results/testing/mobilenet
+    saved_model_path: models/output/mobilenet_v3
+    
+  EfficientNet:
+    rescale: true   # Assuming it needs manual rescaling like 1./255
+    training_results: evaluation_results/training/efficientnet
+    testing_results: evaluation_results/testing/efficientnet
+    saved_model_path: models/output/efficientnet

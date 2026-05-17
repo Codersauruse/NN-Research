@@ -2,6 +2,9 @@ from dulwich import config
 import yaml
 from box import ConfigBox
 
+#load params called in dvc.yaml file which is located on parent directory.
+#so with open function need file path that relative to where the command executed.
+#in here we don't need file path that relative to load params file.
 def load_params(params_path) -> ConfigBox:
     """
     Load parameters from a YAML file and return them as a ConfigBox object.
