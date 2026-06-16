@@ -1,0 +1,42 @@
+{
+  "short_name": "PnemoXAI",
+  "name": "PnemoXAI — Trustworthy Pneumonia Detection",
+  "description": "AI-powered chest X-ray pneumonia screening with real-time Grad-CAM and Score-CAM explainability. Built on MobileNetV3-Small with quantized TFLite for offline clinical decision support.",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "index.html",
+  "scope": "./",
+  "background_color": "#06090f",
+  "theme_color": "#3b82f6",
+  "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["medical", "health", "education"],
+  "screenshots": [
+    {
+      "src": "assets/pwa_screenshot_dashboard.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "PnemoXAI Dashboard — Chest X-Ray diagnostic interface"
+    },
+    {
+      "src": "assets/pwa_screenshot_offline.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "PnemoXAI Offline Mode — Fully functional without internet"
+    }
+  ]
+}

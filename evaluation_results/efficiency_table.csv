@@ -1,0 +1,5 @@
+Model,Parameters,Model Size MB,CPU Latency ms/image,TFLite Size MB,Quantized Size MB
+MobileNetV3,1013105,4.8425,1.9062,3.8370,1.1263
+EfficientNet,3577121,15.0542,4.4653,13.4321,3.6872
+ShuffleNet,1401113,16.5628,2.0792,5.2918,1.4770
+MobileNetV2,2422081,10.9346,4.1739,9.0732,2.5424

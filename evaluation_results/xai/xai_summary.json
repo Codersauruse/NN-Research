@@ -1,0 +1,29 @@
+{
+    "MobileNetV3": {
+        "counts": {
+            "Lung-focused": 384,
+            "Mixed": 176,
+            "Artifact-focused": 64,
+            "Unclear / low-signal": 0
+        },
+        "lung_focused_pct": 61.53846153846154
+    },
+    "ShuffleNet": {
+        "counts": {
+            "Lung-focused": 407,
+            "Mixed": 158,
+            "Artifact-focused": 58,
+            "Unclear / low-signal": 1
+        },
+        "lung_focused_pct": 65.22435897435898
+    },
+    "MobileNetV2": {
+        "counts": {
+            "Lung-focused": 354,
+            "Mixed": 75,
+            "Artifact-focused": 195,
+            "Unclear / low-signal": 0
+        },
+        "lung_focused_pct": 56.730769230769226
+    }
+}

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PnemoXAI — Trustworthy Pneumonia Detection with Explainable AI</title>
+  <meta name="description" content="AI-powered chest X-ray pneumonia screening with real-time Grad-CAM and Score-CAM explainability. Built on a quantized MobileNetV3-Small model (1.13 MB) for offline clinical decision support.">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header" id="siteHeader">
+    <!-- Left: Icon | Separator | Brand Name + Version -->
+    <div class="header-left">
+      <img src="assets/PnemoX_Icon.png" alt="PnemoXAI Icon" class="header-app-icon">
+      <span class="header-separator"></span>
+      <div class="brand-block">
+        <span class="brand-name">PnemoXAI</span>
+        <span class="brand-version">Prototype V1.0.0</span>
+      </div>
+    </div>
+
+    <!-- Right: University | Separator | Install -->
+    <div class="header-right">
+      <div class="header-affiliation">
+        <div class="uni-name">University of Ruhuna</div>
+        <div class="project-subtitle">CSC 4133 Neural Networks Project</div>
+      </div>
+      <span class="header-separator"></span>
+      <button class="install-pwa-btn" id="installBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install App
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== FLOATING NETWORK BADGE ===== -->
+  <div class="network-badge" id="networkBadge">
+    <span class="status-dot"></span>
+    <span id="networkStatusText">Online</span>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ========== TAB 1: SCAN ========== -->
+    <section class="tab-view active" id="scanView" data-tab="scan">
+      <div class="card scan-card">
+        <div class="card-header">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="4"/></svg>
+          <h2>Scan Chest X-Ray</h2>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modelSelect">Target Model (Lightweight CNN)</label>
+          <select class="form-select" id="modelSelect">
+            <option value="MobileNetV3">MobileNetV3-Small — Dynamic Quantized (1.13 MB) [Recommended]</option>
+            <option value="MobileNetV2">MobileNetV2 — Quantized Baseline (2.54 MB)</option>
+            <option value="EfficientNet">EfficientNet-Lite0 — Quantized Baseline (3.69 MB)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Upload Chest X-Ray Image (CXR)</label>
+          <div class="upload-zone" id="dropZone">
+            <div class="upload-icon-wrap" id="uploadIconWrap">
+              <svg class="icon" id="uploadIconSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <p class="upload-text" id="uploadText">Drag & drop chest scan here or <strong>browse files</strong></p>
+            <span class="upload-hint">Supports JPEG, PNG &middot; Max 10 MB</span>
+            <input type="file" class="file-input" id="fileInput" accept="image/*">
+          </div>
+        </div>
+
+        <button class="btn-primary" id="analyzeBtn" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Run Trustworthy Diagnostics
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: INSIGHTS ========== -->
+    <section class="tab-view active" id="insightsView" data-tab="insights">
+      <div class="card insights-card">
+        <div class="card-header">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <h2>Diagnostic Insights</h2>
+        </div>
+
+        <!-- Placeholder (before upload) -->
+        <div id="placeholderResult" class="loader-container">
+          <div class="placeholder-icon">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="placeholder-text">
+            Upload a chest X-ray image and trigger the diagnostic scanner to load model files, run evaluation layers, and build explainability mappings.
+          </div>
+        </div>
+
+        <!-- Loading spinner -->
+        <div id="loadingResult" class="loader-container hidden">
+          <div class="spinner"></div>
+          <div class="loader-status" id="loaderStatus">Initializing Scanner...</div>
+          <div class="loader-step" id="loaderStep">Connecting local WASM backend</div>
+        </div>
+
+        <!-- Actual results -->
+        <div class="result-container hidden" id="actualResult">
+          <div class="gauge-wrapper">
+            <div class="gauge" id="resultGauge">
+              <div class="gauge-value" id="percentText">0%</div>
+            </div>
+            <div class="diagnostic-text">
+              <div class="diagnostic-label">Infection Probability</div>
+              <div class="diagnostic-val" id="diagnosisResult">Healthy / Normal</div>
+            </div>
+          </div>
+
+          <!-- Clinical Warning -->
+          <div class="warning-banner">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span><strong>Clinical Warning:</strong> Decision support only, not a clinical diagnosis. Diagnostic outcomes must be validated by a qualified radiologist.</span>
+          </div>
+
+          <!-- xAI Heatmap Tabs -->
+          <div>
+            <div class="xai-tabs">
+              <button class="xai-tab active" data-tab="gradcam" id="gradcamTabHeader">Grad-CAM Explanation</button>
+              <button class="xai-tab" data-tab="scorecam" id="scorecamTabHeader">Score-CAM Explanation</button>
+            </div>
+
+            <div class="xai-visualizer">
+              <div class="image-box">
+                <h4>Original CXR</h4>
+                <canvas id="originalCanvas"></canvas>
+              </div>
+
+              <div class="image-box" id="gradcamTab">
+                <h4>Grad-CAM Saliency</h4>
+                <canvas id="gradcamCanvas"></canvas>
+              </div>
+
+              <div class="image-box hidden" id="scorecamTab">
+                <h4>Score-CAM Saliency</h4>
+                <canvas id="scorecamCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="xai-footer-msg">
+              <strong>xAI Interpretation:</strong> The heatmaps display regions in red/yellow where the model identified consolidation, density, or pulmonary opacities indicative of pneumonia. Blue/green regions indicate areas of low model attention.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: HISTORY ========== -->
+    <section class="tab-view full-width" id="historyView" data-tab="history">
+      <div class="card history-card">
+        <div class="history-header" id="historyToggle">
+          <div class="history-header-left">
+            <div class="card-header" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              <h2 style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Diagnosis History Log</h2>
+            </div>
+          </div>
+          <span class="toggle-icon" id="historyToggleIcon">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
+
+        <div class="history-content" id="historyContent">
+          <div id="historyPlaceholder" class="history-placeholder">
+            No past diagnostic scans recorded yet. Run a diagnostic scan to start logging history.
+          </div>
+          <div id="historyTableContainer" class="history-table-container hidden">
+            <div id="historyTableBody" class="history-list"></div>
+            <button class="btn-ghost" id="clearHistoryBtn" style="margin-top: 0.5rem;">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Clear History Log
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 4: ABOUT ========== -->
+    <section class="tab-view full-width" id="aboutView" data-tab="about">
+      <div class="about-grid">
+        
+        <!-- Left / Main Column: Analytics & Architecture -->
+        <div class="about-main-col">
+          
+          <!-- Card 1: Overview & Key Performance -->
+          <div class="card">
+            <div class="card-header">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <h2>About PnemoXAI</h2>
+            </div>
+            
+            <p class="about-tagline">
+              PnemoXAI is an optimized, edge-deployed Deep Learning prototype that brings explainable clinical diagnostics directly into the clinician's web browser.
+            </p>
+            
+            <!-- Performance Stats Grid -->
+            <div class="stats-grid" id="statsGrid">
+              <div class="stat-card">
+                <div class="stat-value accent-green" data-target="98.72" data-suffix="%">0%</div>
+                <div class="stat-label">Recall</div>
+                <div class="stat-sublabel">5 / 390 missed</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value accent-blue" data-target="86.38" data-suffix="%">0%</div>
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-sublabel">Test Dataset</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value accent-cyan" data-target="0.9641" data-suffix="" data-decimals="4">0</div>
+                <div class="stat-label">ROC-AUC</div>
+                <div class="stat-sublabel">Best Discrimination</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value accent-purple" data-target="1.13" data-suffix=" MB" data-decimals="2">0 MB</div>
+                <div class="stat-label">Model Size</div>
+                <div class="stat-sublabel">Quantized TFLite</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value accent-amber" data-target="1.16" data-suffix=" ms" data-decimals="2">0 ms</div>
+                <div class="stat-label">Latency</div>
+                <div class="stat-sublabel">CPU per image</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Model Comparison -->
+          <div class="card">
+            <div class="card-header">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <h2>Model Comparison &amp; Benchmarks</h2>
+            </div>
+            <div class="comparison-table-wrap">
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Accuracy</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>ROC-AUC</th>
+                    <th>Size (Quant.)</th>
+                    <th>Latency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="recommended">
+                    <td><strong>MobileNetV3-Small</strong><span class="recommended-badge">SELECTED</span></td>
+                    <td>86.38%</td>
+                    <td><strong>98.72%</strong></td>
+                    <td>90.06%</td>
+                    <td><strong>0.9641</strong></td>
+                    <td><strong>1.13 MB</strong></td>
+                    <td><strong>1.91 ms</strong></td>
+                  </tr>
+                  <tr>
+                    <td>EfficientNet-Lite0</td>
+                    <td><strong>89.90%</strong></td>
+                    <td>92.82%</td>
+                    <td><strong>91.99%</strong></td>
+                    <td>0.9572</td>
+                    <td>3.69 MB</td>
+                    <td>4.47 ms</td>
+                  </tr>
+                  <tr>
+                    <td>MobileNetV2</td>
+                    <td>85.26%</td>
+                    <td>79.49%</td>
+                    <td>87.08%</td>
+                    <td>0.9565</td>
+                    <td>2.54 MB</td>
+                    <td>4.17 ms</td>
+                  </tr>
+                  <tr>
+                    <td>ShuffleNetV2 1.0x</td>
+                    <td>70.19%</td>
+                    <td>55.64%</td>
+                    <td>70.00%</td>
+                    <td>0.8426</td>
+                    <td>1.48 MB</td>
+                    <td>2.08 ms</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card 3: Diagnostic Pipeline -->
+          <div class="card">
+            <div class="card-header">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <h2>Diagnostic Pipeline Flow</h2>
+            </div>
+            <div class="pipeline-flow">
+              <div class="pipeline-step">
+                <span class="step-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span>
+                <span class="step-label">CXR Input</span>
+              </div>
+              <span class="pipeline-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <div class="pipeline-step">
+                <span class="step-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
+                <span class="step-label">Preprocess</span>
+              </div>
+              <span class="pipeline-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <div class="pipeline-step">
+                <span class="step-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg></span>
+                <span class="step-label">MobileNetV3</span>
+              </div>
+              <span class="pipeline-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <div class="pipeline-step">
+                <span class="step-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                <span class="step-label">Grad-CAM</span>
+              </div>
+              <span class="pipeline-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <div class="pipeline-step">
+                <span class="step-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+                <span class="step-label">Decision</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        
+        <!-- Right Column: Research & Academic Details -->
+        <div class="about-side-col">
+          
+          <!-- Card 4: Scientific Research -->
+          <div class="card">
+            <div class="card-header">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <h2>Scientific Research</h2>
+            </div>
+            <div class="research-info-content">
+              <p>
+                This prototype represents the edge deployment validation of our core study: <strong>"Efficient and Trustworthy Pneumonia Detection Using Lightweight CNNs with Explainable AI"</strong>.
+              </p>
+              <p>
+                By overlaying real-time saliency maps, PnemoXAI bridges the gap between deep neural network logic and clinical trust, verifying focus on true pathological areas instead of background noise.
+              </p>
+              <ul class="feature-list">
+                <li>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span><strong>Model Optimization:</strong> 76.6% size reduction (4.84 MB to 1.13 MB) through post-training dynamic quantization.</span>
+                </li>
+                <li>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span><strong>Explainability Layer:</strong> Open-architecture features providing real-time Grad-CAM maps without server dependency.</span>
+                </li>
+                <li>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span><strong>Clinical Trustworthiness:</strong> Evaluated to yield 61.54% focus strictly inside lung regions.</span>
+                </li>
+                <li>
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span><strong>Edge Computing:</strong> Runs purely client-side as a progressive web app with robust offline support.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Card 5: Academic Credentials -->
+          <div class="card">
+            <div class="card-header">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+              <h2>Academic Credentials</h2>
+            </div>
+            <div class="researcher-info" style="margin-top: 0;">
+              <p>Semester research project for Course CSC 4133 (Neural Networks &amp; Deep Learning).</p>
+              <table class="academic-table">
+                <tr><td><strong>Institution:</strong></td><td>University of Ruhuna, Sri Lanka</td></tr>
+                <tr><td><strong>Department:</strong></td><td>Department of Computer Science</td></tr>
+                <tr><td><strong>Course Code:</strong></td><td>CSC 4133 — Semester 1 Project</td></tr>
+                <tr><td><strong>Selected Model:</strong></td><td>MobileNetV3-Small (1.13 MB quantized)</td></tr>
+                <tr><td><strong>Dataset:</strong></td><td>Chest X-Ray Images (624 test samples)</td></tr>
+                <tr><td><strong>Size Reduction:</strong></td><td>76.6% vs Keras baseline (4.84 MB &rarr; 1.13 MB)</td></tr>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MOBILE BOTTOM NAVIGATION ===== -->
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="nav-items">
+      <button class="nav-item active" data-tab="scan" id="navScan">
+        <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <span class="nav-label">Scan</span>
+      </button>
+      <button class="nav-item" data-tab="insights" id="navInsights">
+        <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="nav-label">Insights</span>
+      </button>
+      <button class="nav-item" data-tab="history" id="navHistory">
+        <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span>
+        <span class="nav-label">History</span>
+      </button>
+      <button class="nav-item" data-tab="about" id="navAbout">
+        <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+        <span class="nav-label">About</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== FLOATING ACTION BUTTON ===== -->
+  <button class="fab pulse" id="fabBtn" title="Run Diagnostics">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+  </button>
+
+  <!-- ===== QUICK TIP (Mobile) ===== -->
+  <div class="quick-tip" id="quickTip">
+    <div class="quick-tip-header">
+      <span class="quick-tip-title">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        Reading the Heatmaps
+      </span>
+      <button class="quick-tip-close" id="quickTipClose">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="quick-tip-body">
+      <strong>Red/Yellow zones</strong> indicate where the model focused when making its prediction. In pneumonia cases, these should highlight lung consolidation areas. <strong>Blue/Green</strong> zones indicate low attention. Switch between Grad-CAM and Score-CAM for different perspectives.
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    PnemoXAI &copy; 2026 — Trustworthy Pneumonia Detection with Explainable AI. Research Project, University of Ruhuna, Sri Lanka.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
