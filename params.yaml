@@ -1,4 +1,4 @@
-active_model: "MobileNetV3"  # Change to "EfficientNet" to switch models
+active_model: "MobileNetV3"  # Change to "EfficientNet" or "MobileNetV2" to switch models
 common:
   data_path: src/data/chest_xray
   image_size: 224
@@ -9,6 +9,7 @@ common:
   learning_rate: 1e-3
   dropout_rate: 0.2
   dense_units: 128
+  loss: "binary_crossentropy"
   # early stopping parameters
   es_patience: 5
   es_monitor: val_loss
@@ -25,10 +26,22 @@ models:
     rescale: false  # Assuming MobileNetV3 doesn't need manual rescaling due to include_preprocessing=True
     training_results: evaluation_results/training/mobilenet
     testing_results: evaluation_results/testing/mobilenet
-    saved_model_path: models/output/mobilenet_v3
+    saved_model_path: models/output/mobilenet_v3.weights.h5
+    
+  MobileNetV2:
+    rescale: true   # MobileNetV2 needs rescaling to [-1, 1] or [0, 1]
+    training_results: evaluation_results/training/mobilenet_v2
+    testing_results: evaluation_results/testing/mobilenet_v2
+    saved_model_path: models/output/mobilenet_v2.weights.h5
+    
+  ShuffleNet:
+    rescale: true   # ShuffleNet V2 needs rescaling to [0, 1]
+    training_results: evaluation_results/training/shufflenet
+    testing_results: evaluation_results/testing/shufflenet
+    saved_model_path: models/output/shufflenet.weights.h5
     
   EfficientNet:
     rescale: true   # Assuming it needs manual rescaling like 1./255
     training_results: evaluation_results/training/efficientnet
     testing_results: evaluation_results/testing/efficientnet
-    saved_model_path: models/output/efficientnet
+    saved_model_path: models/output/efficientnet.weights.h5

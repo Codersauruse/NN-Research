@@ -1,1 +1,6 @@
 *.zip
+/dataset/*
+/supporting_docs/*
+/outputs/*
+/logs/*
+/venv/*

@@ -1,5 +1,7 @@
 import tensorflow as tf
-from keras import layers, models
+from tensorflow import keras
+layers = keras.layers
+models = keras.models
 from utils import data_augmentation # import the module
 
 class MobileNetV3:

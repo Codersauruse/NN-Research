@@ -1,8 +1,12 @@
 from components.efficient_net_lite0 import EfficientNetLite0
 from components.mobile_net_v3 import MobileNetV3
+from components.mobile_net_v2 import MobileNetV2
+from components.shuffle_net_v2 import ShuffleNetV2
 
 MODEL_REGISTRY = {
     "MobileNetV3": MobileNetV3,
+    "MobileNetV2": MobileNetV2,
+    "ShuffleNet": ShuffleNetV2,
     "EfficientNet": EfficientNetLite0,
 }
 
