@@ -1,0 +1,93 @@
+{
+  "model": "mobilenetv3_quantized",
+  "total_samples": 10,
+  "predictions": [
+    {
+      "image_name": "NORMAL2-IM-0129-0001.jpeg",
+      "true_class": "NORMAL",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9557,
+      "correct": false,
+      "inference_time_ms": 3.67
+    },
+    {
+      "image_name": "NORMAL2-IM-0173-0001-0001.jpeg",
+      "true_class": "NORMAL",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9553,
+      "correct": false,
+      "inference_time_ms": 2.38
+    },
+    {
+      "image_name": "NORMAL2-IM-0256-0001.jpeg",
+      "true_class": "NORMAL",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9522,
+      "correct": false,
+      "inference_time_ms": 2.48
+    },
+    {
+      "image_name": "NORMAL2-IM-0079-0001.jpeg",
+      "true_class": "NORMAL",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9623,
+      "correct": false,
+      "inference_time_ms": 2.35
+    },
+    {
+      "image_name": "IM-0099-0001.jpeg",
+      "true_class": "NORMAL",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9545,
+      "correct": false,
+      "inference_time_ms": 2.41
+    },
+    {
+      "image_name": "person128_bacteria_605.jpeg",
+      "true_class": "PNEUMONIA",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9568,
+      "correct": true,
+      "inference_time_ms": 3.51
+    },
+    {
+      "image_name": "person1671_virus_2887.jpeg",
+      "true_class": "PNEUMONIA",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9601,
+      "correct": true,
+      "inference_time_ms": 3.02
+    },
+    {
+      "image_name": "person1634_virus_2830.jpeg",
+      "true_class": "PNEUMONIA",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9515,
+      "correct": true,
+      "inference_time_ms": 2.54
+    },
+    {
+      "image_name": "person85_bacteria_417.jpeg",
+      "true_class": "PNEUMONIA",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9502,
+      "correct": true,
+      "inference_time_ms": 2.8
+    },
+    {
+      "image_name": "person1653_virus_2858.jpeg",
+      "true_class": "PNEUMONIA",
+      "predicted_class": "PNEUMONIA",
+      "confidence": 0.9535,
+      "correct": true,
+      "inference_time_ms": 2.78
+    }
+  ],
+  "statistics": {
+    "accuracy_percent": 50.0,
+    "avg_inference_time_ms": 2.79,
+    "min_inference_time_ms": 2.35,
+    "max_inference_time_ms": 3.67,
+    "total_samples": 10
+  }
+}
